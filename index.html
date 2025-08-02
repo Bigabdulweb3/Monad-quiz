@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Monad Mega Quiz</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #1a1a2e;
+      color: white;
+      padding: 2rem;
+      max-width: 600px;
+      margin: auto;
+    }
+    .question {
+      margin-bottom: 1rem;
+      padding: 1rem;
+      border: 1px solid #444;
+      border-radius: 10px;
+      background: #2c2c54;
+    }
+    button {
+      background: #6c5ce7;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      cursor: pointer;
+    }
+    .hidden {
+      display: none;
+    }
+    .result {
+      background: #00cec9;
+      color: black;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Monad Mega Quiz</h1>
+  <div id="quiz-container"></div>
+  <div id="result" class="result hidden"></div>
+  <script>
+    const questions = [
+      {
+        q: "What is Monad’s core claim to fame?",
+        options: ["10,000 transactions per second (TPS)", "Zero transaction fees"],
+        answer: 0
+      },
+      {
+        q: "What makes Monad compatible with Ethereum?",
+        options: ["Full EVM bytecode compatibility", "Uses Bitcoin’s scripting language"],
+        answer: 0
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    const container = document.getElementById('quiz-container');
+    const result = document.getElementById('result');
+
+    function showQuestion() {
+      if (current >= questions.length) return showResult();
+
+      const q = questions[current];
+      container.innerHTML = `
+        <div class="question">
+          <p>${q.q}</p>
+          ${q.options.map((opt, i) => `
+            <button onclick="selectAnswer(${i})">${opt}</button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function selectAnswer(index) {
+      if (index === questions[current].answer) score++;
+      current++;
+      showQuestion();
+    }
+
+    function showResult() {
+      container.innerHTML = "";
+      result.classList.remove("hidden");
+      result.innerHTML = `
+        <h2>Quiz Completed!</h2>
+        <p>Your score is ${score}/${questions.length}</p>
+      `;
+      submitScore();
+    }
+
+    function submitScore() {
+      const username = prompt("Enter your X username (without @):");
+      fetch("http://localhost:4000/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username,
+          score,
+          difficulty: "easy"
+        })
+      }).then(res => res.json())
+        .then(data => console.log("Submitted:", data));
+    }
+
+    showQuestion();
+  </script>
+</body>
+</html>
